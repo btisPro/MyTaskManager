@@ -253,7 +253,8 @@ Ce fichier liste **toutes les fonctionnalités** de l'application. Il sert de ch
 | 11.6 | Hint de résultats | Nombre de résultats + filtres actifs affichés sous le champ | `app.js › runSearch › searchHint` |
 | 11.7 | Mode searchResultMode | Pas de drag intra-liste, navigation vers la tâche dans l'arbre au clic 📋 | `app.js › buildTaskItem / noteIcon` |
 | 11.8 | Fermeture | Bouton ✕, champ vidé + filtres décochés → retour à la vue précédente + reset filtres urgence | `app.js › closeSearch` |
-| 11.9 | Mise à jour après déplacement | `runSearch()` relancé après un drop, une suppression ou un clic de priorité en mode recherche | `app.js › performTreeDrop / del click / doFlush` |
+| 11.9 | Mise à jour après action | `runSearch()` relancé après toute action en mode recherche : drop, suppression, clic de priorité, menu contextuel, restauration depuis corbeille | `app.js › applyDrop / del click / doFlush / _refreshCurrentList` |
+| 11.17 | Recherche conservée après action (v1.1.4) | `isSearchActive()` prédicat utilisé dans `applyDrop` (3 branches) et `_refreshCurrentList` pour ne jamais appeler `showList()` si la vue recherche est ouverte → la recherche reste active après toute manipulation d'une tâche dans les résultats. | `app.js › isSearchActive / applyDrop / _refreshCurrentList` |
 | 11.15 | Suppression depuis résultats de recherche | Bouton ✕ en mode recherche utilise `findParentList()` pour trouver le vrai tableau source et `findParentIdOf()` pour le vrai parentId → la tâche est retirée du vrai arbre (et non d'un snapshot temporaire). `renderTree()` + `runSearch()` rafraîchissent arbre et résultats. | `app.js › buildTaskItem › del click / findParentIdOf` |
 | 11.16 | Priorité par clic depuis résultats de recherche | `getList()` en mode recherche appelle `findParentList(rootTasks, task.id)` → le splice s'applique sur le vrai tableau. `doFlush()` relance `runSearch()` (au lieu de `renderList`) quand `listEl === searchList`. | `app.js › buildTaskItem › getList / doFlush` |
 | 11.10 | Filtre 🔴 Urgentes | Case `#searchUrgent` : filtre les tâches dont `taskUrgencyClass` = `'task-urgent'`. Utilisable sans texte (parcourt tous les niveaux). | `app.js › runSearch › filterUrg` |
@@ -344,7 +345,7 @@ Ce fichier liste **toutes les fonctionnalités** de l'application. Il sert de ch
 | # | Fonctionnalité | Détail | Fichier / Fonction |
 |---|---|---|---|
 | 14b.1 | Titre "Tâches" supprimé | Le `<h1>Tâches</h1>` de la vue liste a été retiré pour gagner de la place, en particulier sur smartphone. L'identité de l'app est assurée par "MtM" dans la topbar. | `index.html` |
-| 14b.2 | Numéro de version (`APP_VERSION`) | Constante `'v1.1.3'` définie en tête de `app.js`. Format `vMAJEUR.MINEUR.CORRECTIF`. **Gérée manuellement** par le développeur — ne pas auto-incrémenter. Injectée dans `#syncVersion` au démarrage. | `app.js › APP_VERSION` |
+| 14b.2 | Numéro de version (`APP_VERSION`) | Constante `'v1.1.4'` définie en tête de `app.js`. Format `vMAJEUR.MINEUR.CORRECTIF`. **Gérée manuellement** par le développeur — ne pas auto-incrémenter. Injectée dans `#syncVersion` au démarrage. | `app.js › APP_VERSION` |
 | 14b.3 | Champ token GitHub masqué (v1.1.2) | `type="text"` (pas "password") avec masquage visuel CSS pour éviter que le navigateur ne déclenche son dropdown de gestionnaire de mots de passe au-dessus du bandeau `#searchOptions`, le rendant inutilisable. Bouton toggle 👁 pour basculer entre affichage masqué (points) et visible (texte réel). | `index.html › #syncToken`, `style.css › #syncToken[data-masked]`, `sync.js › tokenToggle listener` |
 | 14b.3 | Version affichée dans la modale sync | Pied de modale `#syncVersion` (toujours visible, que la sync soit activée ou non). Style monospace discret. | `index.html / style.css / app.js` |
 
@@ -382,7 +383,7 @@ La seule coloration des tâches est basée sur leurs **données** (importance + 
 
 | # | Fonctionnalité | Détail | Fichier |
 |---|---|---|---|
-| 17.1 | Runner Node.js | `node tests.js` — **243 assertions**, zéro dépendance externe. | `tests.js` |
+| 17.1 | Runner Node.js | `node tests.js` — **250 assertions**, zéro dépendance externe. | `tests.js` |
 | 17.2 | Fonctions testées | `migrateTask`, `makeTask`, `taskUrgencyClass`, `findTaskById`, `isDescendantOrSelf`, `collectTaskIds`, `ensureTimestamps`, `mergeTasks`, `collectAllIds`, tri corbeille, `APP_VERSION`, `collectAllTasksFlat`, filtres urgence (seuls, combinés, intersection), guards drag/touch (`_touchGestureActive`, `pointerMoved`, `dragstart`, `_suppressNextClick`, `e.preventDefault` touchstart), logique `applyDrop`, **logique menu contextuel positions absolues par fraction** (Tout en haut / Top 10% / Premier quart / Première moitié, grisage, recalcul post-splice), importance menu, nouveaux éléments mobile, bandeau recherche blur, suppression coloration positionnelle, **CSS ctx-item--disabled**, **mode recherche v1.1.1** (`findParentIdOf`, suppression depuis résultats, réordonnement depuis résultats), **masquage token v1.1.2** (type="text" avec CSS pour éviter dropdown navigateur) | `tests.js` |
 | 17.3 | Stubs DOM/browser | `document`, `window`, `navigator`, `localStorage`, `setTimeout` mockés pour exécution hors navigateur. | `tests.js` |
 

@@ -556,13 +556,13 @@ describe('renderTrashList — tri avec deletedAt identiques', () => {
   assert(ids.includes(11), 'id=11 toujours présent');
 });
 
-describe('APP_VERSION — valeur courante v1.1.3', () => {
+describe('APP_VERSION — valeur courante v1.1.4', () => {
   // La version est désormais gérée manuellement par le développeur.
-  // Ce test vérifie simplement que la valeur déclarée est bien "v1.1.3".
+  // Ce test vérifie simplement que la valeur déclarée est bien "v1.1.4".
   const src   = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
   const match = src.match(/const APP_VERSION\s*=\s*'([^']+)'/);
   if (match) {
-    assertEqual(match[1], 'v1.1.3', 'APP_VERSION vaut "v1.1.3" (gestion manuelle)');
+    assertEqual(match[1], 'v1.1.4', 'APP_VERSION vaut "v1.1.4" (gestion manuelle)');
   }
 });
 
@@ -1758,15 +1758,70 @@ describe('Restauration corbeille — _refreshCurrentList appelé (v1.1.3)', () =
     '_refreshCurrentList() est présent dans le callback de restauration'
   );
 
-  // Vérifie que _refreshCurrentList prend en compte les deux cas (racine / sous-tâches)
+  // Vérifie que _refreshCurrentList contient bien renderList pour les deux cas
+  // (la regex doit traverser le guard isSearchActive ajouté en v1.1.4)
   assert(
-    /function _refreshCurrentList[\s\S]{0,200}renderList\(taskListEl,\s*rootTasks\)/.test(src),
+    /function _refreshCurrentList[\s\S]{0,500}renderList\(taskListEl,\s*rootTasks\)/.test(src),
     '_refreshCurrentList() gère le cas racine (renderList taskListEl + rootTasks)'
   );
   assert(
-    /function _refreshCurrentList[\s\S]{0,300}renderList\(subTaskListEl/.test(src),
+    /function _refreshCurrentList[\s\S]{0,600}renderList\(subTaskListEl/.test(src),
     '_refreshCurrentList() gère le cas sous-tâches (renderList subTaskListEl)'
   );
+});
+
+describe('Mode recherche conservé après action — isSearchActive + protection (v1.1.4)', () => {
+  /*
+   * Vérifie la présence des protections qui maintiennent la vue recherche
+   * active après toute action sur une tâche dans les résultats.
+   *
+   * Bug corrigé : certains chemins dans applyDrop, _refreshCurrentList
+   * appelaient showList() sans vérifier si la recherche était active,
+   * la fermant involontairement.
+   *
+   * Solution :
+   *  1. isSearchActive() — prédicat testé avant tout showList()/showDetail()
+   *  2. applyDrop — les 3 branches vérifient isSearchActive() → runSearch()
+   *  3. _refreshCurrentList — délègue à runSearch() si recherche active
+   */
+  const src = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+
+  // 1. isSearchActive() est déclarée
+  assert(
+    /function isSearchActive\(\)/.test(src),
+    'isSearchActive() déclarée dans app.js'
+  );
+
+  // 2. isSearchActive utilise searchView.classList.contains('hidden')
+  assert(
+    /isSearchActive[\s\S]{0,100}searchView\.classList\.contains\('hidden'\)/.test(src),
+    'isSearchActive() vérifie searchView.classList.contains("hidden")'
+  );
+
+  // 3. applyDrop — cas movedIsCurrentTask protégé par isSearchActive
+  assert(
+    /movedIsCurrentTask[\s\S]{0,300}isSearchActive\(\)/.test(src),
+    'applyDrop: branche movedIsCurrentTask protégée par isSearchActive()'
+  );
+
+  // 4. applyDrop — cas movedIsAncestor protégé par isSearchActive
+  assert(
+    /movedIsAncestor[\s\S]{0,300}isSearchActive\(\)/.test(src),
+    'applyDrop: branche movedIsAncestor protégée par isSearchActive()'
+  );
+
+  // 5. _refreshCurrentList délègue à runSearch si recherche active
+  assert(
+    /_refreshCurrentList[\s\S]{0,200}isSearchActive\(\)[\s\S]{0,100}runSearch\(\)/.test(src),
+    '_refreshCurrentList() appelle runSearch() si isSearchActive()'
+  );
+
+  // 6. Simulation de isSearchActive
+  function isSearchActive(searchViewHidden) {
+    return !searchViewHidden;
+  }
+  assert(isSearchActive(false), 'isSearchActive() = true quand searchView visible');
+  assert(!isSearchActive(true), 'isSearchActive() = false quand searchView masquée');
 });
 
 /* ═══════════════════════════════════════════════════════════

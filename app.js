@@ -7,7 +7,7 @@
      CORRECTIF : correction de bug ou ajustement mineur
    Affiché dans la modale de synchronisation (pied de page).
 ════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.1.3';
+const APP_VERSION = 'v1.1.4';
 
 /* ═══════════════════════════════════════════════════════════
    STORAGE — Persistance dans localStorage
@@ -818,6 +818,15 @@ function findPath(list, id, path = []) {
    VIEW SWITCHING — Bascule entre les 3 vues principales
 ════════════════════════════════════════════════════════════ */
 
+/**
+ * Retourne true si la vue résultats de recherche est actuellement affichée.
+ * Utilisé pour éviter de fermer la recherche lors d'actions qui appellent
+ * showList() ou showDetail() sans tenir compte du mode recherche.
+ */
+function isSearchActive() {
+  return !searchView.classList.contains('hidden');
+}
+
 /** Affiche la vue liste (tâches de premier niveau). */
 function showList() {
   listView.classList.remove('hidden');
@@ -915,6 +924,12 @@ function showDetail(task) {
  * Cela met à jour les couleurs sans quitter la vue détail.
  */
 function _refreshCurrentList() {
+  // Si la vue recherche est active, on relance runSearch() pour mettre à jour
+  // les résultats — pas la liste principale qui est masquée derrière.
+  if (isSearchActive()) {
+    runSearch();
+    return;
+  }
   if (navigationStack.length === 1) {
     renderList(taskListEl, rootTasks);
   } else {
@@ -1803,9 +1818,18 @@ function performTreeDrop(src, targetList, targetTaskId) {
   activeDragTaskId = null;
   treeDragTaskId   = null;
 
+  // ── Cas 1 : la tâche déplacée est la tâche courante du détail ──────────────
+  // On sort du détail et on remonte d'un niveau dans la pile.
+  // Si la recherche est active, on reste dans la recherche et on la relance.
   const movedIsCurrentTask = navigationStack.length > 1 &&
     navigationStack[navigationStack.length - 1].taskId === src.srcId;
   if (movedIsCurrentTask) {
+    if (isSearchActive()) {
+      // En mode recherche : on ne touche pas à la vue, on relance juste la recherche
+      renderTree();
+      runSearch();
+      return;
+    }
     navigationStack.pop();
     const parentEntry = navigationStack[navigationStack.length - 1];
     if (parentEntry.taskId) {
@@ -1821,16 +1845,25 @@ function performTreeDrop(src, targetList, targetTaskId) {
     return;
   }
 
+  // ── Cas 2 : la tâche déplacée est un ancêtre de la vue courante ─────────────
+  // La pile de navigation devient invalide : on revient à la racine.
+  // Si la recherche est active, on reste dans la recherche et on la relance.
   const movedIsAncestor = navigationStack.some(e => e.taskId === src.srcId);
   if (movedIsAncestor) {
     navigationStack = [{ tasks: rootTasks, title: 'Tâches', taskId: null }];
     activeTreeTaskId = null;
     renderTree();
-    showList();
+    if (isSearchActive()) {
+      // En mode recherche : on reste dans la recherche
+      runSearch();
+    } else {
+      showList();
+    }
   } else {
     renderTree();
+    // ── Cas 3 : déplacement ordinaire ─────────────────────────────────────────
     // Si on était en mode recherche, relance la recherche pour refléter le déplacement
-    if (!searchView.classList.contains('hidden')) {
+    if (isSearchActive()) {
       runSearch();
     } else if (navigationStack.length === 1) {
       renderList(taskListEl, rootTasks);
@@ -1841,10 +1874,12 @@ function performTreeDrop(src, targetList, targetTaskId) {
         currentEntry.tasks = currentTask.children;
         renderList(subTaskListEl, currentTask.children);
       } else {
+        // La tâche courante n'existe plus après le drop (cas rare).
+        // Si la recherche est active, on reste dedans ; sinon retour à la racine.
         navigationStack = [{ tasks: rootTasks, title: 'Tâches', taskId: null }];
         activeTreeTaskId = null;
         renderTree();
-        showList();
+        if (isSearchActive()) { runSearch(); } else { showList(); }
       }
     }
   }
