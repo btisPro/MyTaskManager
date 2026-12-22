@@ -556,13 +556,13 @@ describe('renderTrashList — tri avec deletedAt identiques', () => {
   assert(ids.includes(11), 'id=11 toujours présent');
 });
 
-describe('APP_VERSION — valeur courante v1.1.1', () => {
+describe('APP_VERSION — valeur courante v1.1.2', () => {
   // La version est désormais gérée manuellement par le développeur.
-  // Ce test vérifie simplement que la valeur déclarée est bien "v1.1.1".
+  // Ce test vérifie simplement que la valeur déclarée est bien "v1.1.2".
   const src   = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
   const match = src.match(/const APP_VERSION\s*=\s*'([^']+)'/);
   if (match) {
-    assertEqual(match[1], 'v1.1.1', 'APP_VERSION vaut "v1.1.1" (gestion manuelle)');
+    assertEqual(match[1], 'v1.1.2', 'APP_VERSION vaut "v1.1.2" (gestion manuelle)');
   }
 });
 
@@ -1660,6 +1660,74 @@ describe('Mode recherche — simulation suppression + réordonnement sur vrai ar
     rootTasks2[0].id,
     3,
     'rootTasks2 modifié en mémoire (réordonnement effectif, pas juste dans le snapshot)'
+  );
+});
+
+describe('Token GitHub masqué — évite le dropdown du navigateur (v1.1.2)', () => {
+  /*
+   * Vérifie que le token GitHub utilise type="text" (pas "password") pour
+   * éviter que le navigateur n'affiche son dropdown de gestionnaire de mots de passe,
+   * qui recouvrait le bandeau #searchOptions juste au-dessus.
+   *
+   * Solution : type="text" avec masquage visuel via CSS (data-masked="true").
+   * Bouton toggle 👁 pour basculer entre affichage masqué et visible.
+   */
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const src  = fs.readFileSync(path.join(__dirname, 'sync.js'), 'utf8');
+  const css  = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
+
+  // Vérifie que syncToken utilise type="text" (pas "password")
+  assert(
+    /type="text"\s+id="syncToken"/.test(html),
+    'Champ syncToken utilise type="text" (évite dropdown navigateur)'
+  );
+
+  // Vérifie que le HTML contient un bouton toggle
+  assert(
+    /id="syncTokenToggle"/.test(html),
+    'Bouton syncTokenToggle présent dans HTML'
+  );
+
+  // Vérifie que le HTML contient l'attribut data-masked="true"
+  assert(
+    /data-masked="true"/.test(html),
+    'Attribut data-masked="true" présent sur le champ (état initial masqué)'
+  );
+
+  // Vérifie que le CSS définit le style pour data-masked="true"
+  assert(
+    /#syncToken\[data-masked="true"\]/.test(css),
+    'CSS définit le style pour #syncToken[data-masked="true"] (masquage visuel)'
+  );
+
+  // Vérifie que le CSS utilise font-size très petit pour créer des points
+  assert(
+    /font-size:\s*1\.5px/.test(css),
+    'CSS utilise font-size:1.5px pour rendre le texte minuscule (points visuels)'
+  );
+
+  // Vérifie que le CSS utilise letter-spacing pour l'espacement des points
+  assert(
+    /letter-spacing:\s*0\.8em/.test(css),
+    'CSS utilise letter-spacing:0.8em pour espacer les points'
+  );
+
+  // Vérifie que syncTokenToggle a un listener click dans sync.js
+  assert(
+    /tokenToggle[\s\S]{0,100}addEventListener[\s\S]{0,50}click/.test(src),
+    'Bouton tokenToggle a un listener "click" dans sync.js'
+  );
+
+  // Vérifie que le toggle bascule data-masked entre "true" et "false"
+  assert(
+    /setAttribute\(['"]data-masked['"],\s*['"][tf]/.test(src),
+    'Toggle bascule l\'attribut data-masked entre états'
+  );
+
+  // Vérifie que le toggle met à jour le texte de l'icône
+  assert(
+    /textContent\s*=\s*'👁/.test(src),
+    'Toggle met à jour l\'icône entre 👁 et 👁‍🗨'
   );
 });
 

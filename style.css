@@ -1153,6 +1153,56 @@ h2:hover { color: var(--accent); }
   color: var(--text);
 }
 .field-label input:focus { border-color: var(--accent); }
+
+/* Token GitHub : wrapper + toggle pour masquage visuel (v1.1.1)
+   Permet d'éviter que type="password" déclenche le dropdown du navigateur
+   qui recouvre les cases de recherche.
+   
+   Solution : type="text" (pas "password") avec masquage visuel CSS.
+   • Par défaut : affiche des points (font-size:0 + letter-spacing:1em).
+   • Bouton toggle : bascule entre masqué et visible.
+   • Cette approche n'interfère pas avec les gestionnaires de mots de passe.
+*/
+.token-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#syncToken {
+  flex: 1;
+  font-family: monospace;
+  font-variant-numeric: tabular-nums; /* Espacement uniforme pour les points */
+  transition: font-size 0.15s, letter-spacing 0.15s;
+}
+
+/* Quand masqué (data-masked="true") : remplace chaque caractère par un point
+   Approche CSS : font-size très petit + letter-spacing crée des points.
+   JavaScript gère la bascule entre masqué/visible via l'attribut data-masked. */
+#syncToken[data-masked="true"] {
+  /* Rend le texte extrêmement petit, puis l'espacement crée des "points" */
+  font-size: 1.5px;
+  letter-spacing: 0.8em;
+  word-spacing: 0.8em;
+  color: var(--text);
+  /* Les caractères sont invisibles mais l'espacement trace les points */
+}
+
+/* Bouton toggle : afficher/masquer le token */
+.token-toggle {
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  transition: color 0.2s;
+  flex-shrink: 0;
+  outline: none;
+}
+.token-toggle:hover { color: var(--accent); }
+.token-toggle:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 .field-hint {
   font-size: 0.77rem;
   color: var(--muted);

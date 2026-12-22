@@ -7,7 +7,7 @@
      CORRECTIF : correction de bug ou ajustement mineur
    Affiché dans la modale de synchronisation (pied de page).
 ════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.1.1';
+const APP_VERSION = 'v1.1.2';
 
 /* ═══════════════════════════════════════════════════════════
    STORAGE — Persistance dans localStorage

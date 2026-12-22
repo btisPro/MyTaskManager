@@ -344,7 +344,8 @@ Ce fichier liste **toutes les fonctionnalités** de l'application. Il sert de ch
 | # | Fonctionnalité | Détail | Fichier / Fonction |
 |---|---|---|---|
 | 14b.1 | Titre "Tâches" supprimé | Le `<h1>Tâches</h1>` de la vue liste a été retiré pour gagner de la place, en particulier sur smartphone. L'identité de l'app est assurée par "MtM" dans la topbar. | `index.html` |
-| 14b.2 | Numéro de version (`APP_VERSION`) | Constante `'v1.1.1'` définie en tête de `app.js`. Format `vMAJEUR.MINEUR.CORRECTIF`. **Gérée manuellement** par le développeur — ne pas auto-incrémenter. Injectée dans `#syncVersion` au démarrage. | `app.js › APP_VERSION` |
+| 14b.2 | Numéro de version (`APP_VERSION`) | Constante `'v1.1.2'` définie en tête de `app.js`. Format `vMAJEUR.MINEUR.CORRECTIF`. **Gérée manuellement** par le développeur — ne pas auto-incrémenter. Injectée dans `#syncVersion` au démarrage. | `app.js › APP_VERSION` |
+| 14b.3 | Champ token GitHub masqué (v1.1.2) | `type="text"` (pas "password") avec masquage visuel CSS pour éviter que le navigateur ne déclenche son dropdown de gestionnaire de mots de passe au-dessus du bandeau `#searchOptions`, le rendant inutilisable. Bouton toggle 👁 pour basculer entre affichage masqué (points) et visible (texte réel). | `index.html › #syncToken`, `style.css › #syncToken[data-masked]`, `sync.js › tokenToggle listener` |
 | 14b.3 | Version affichée dans la modale sync | Pied de modale `#syncVersion` (toujours visible, que la sync soit activée ou non). Style monospace discret. | `index.html / style.css / app.js` |
 
 ---
@@ -381,8 +382,8 @@ La seule coloration des tâches est basée sur leurs **données** (importance + 
 
 | # | Fonctionnalité | Détail | Fichier |
 |---|---|---|---|
-| 17.1 | Runner Node.js | `node tests.js` — **230 assertions**, zéro dépendance externe. | `tests.js` |
-| 17.2 | Fonctions testées | `migrateTask`, `makeTask`, `taskUrgencyClass`, `findTaskById`, `isDescendantOrSelf`, `collectTaskIds`, `ensureTimestamps`, `mergeTasks`, `collectAllIds`, tri corbeille, `APP_VERSION`, `collectAllTasksFlat`, filtres urgence (seuls, combinés, intersection), guards drag/touch (`_touchGestureActive`, `pointerMoved`, `dragstart`, `_suppressNextClick`, `e.preventDefault` touchstart), logique `applyDrop`, **logique menu contextuel positions absolues par fraction** (Tout en haut / Top 10% / Premier quart / Première moitié, grisage, recalcul post-splice), importance menu, nouveaux éléments mobile, bandeau recherche blur, suppression coloration positionnelle, **CSS ctx-item--disabled**, **mode recherche v1.1.1** (`findParentIdOf`, suppression depuis résultats, réordonnement depuis résultats) | `tests.js` |
+| 17.1 | Runner Node.js | `node tests.js` — **239 assertions**, zéro dépendance externe. | `tests.js` |
+| 17.2 | Fonctions testées | `migrateTask`, `makeTask`, `taskUrgencyClass`, `findTaskById`, `isDescendantOrSelf`, `collectTaskIds`, `ensureTimestamps`, `mergeTasks`, `collectAllIds`, tri corbeille, `APP_VERSION`, `collectAllTasksFlat`, filtres urgence (seuls, combinés, intersection), guards drag/touch (`_touchGestureActive`, `pointerMoved`, `dragstart`, `_suppressNextClick`, `e.preventDefault` touchstart), logique `applyDrop`, **logique menu contextuel positions absolues par fraction** (Tout en haut / Top 10% / Premier quart / Première moitié, grisage, recalcul post-splice), importance menu, nouveaux éléments mobile, bandeau recherche blur, suppression coloration positionnelle, **CSS ctx-item--disabled**, **mode recherche v1.1.1** (`findParentIdOf`, suppression depuis résultats, réordonnement depuis résultats), **masquage token v1.1.2** (type="text" avec CSS pour éviter dropdown navigateur) | `tests.js` |
 | 17.3 | Stubs DOM/browser | `document`, `window`, `navigator`, `localStorage`, `setTimeout` mockés pour exécution hors navigateur. | `tests.js` |
 
 ## 18. Utilitaires internes
@@ -447,6 +448,7 @@ Ces éléments sont critiques et ont déjà causé des régressions par le pass�
 | `changedTouches[0]` dans `touchend` | Dans `touchend`, le doigt vient d'être levé donc absent de `touches[]`. `changedTouches[0]` est correct ici. Fallback sur `curX/Y` si absent. |
 | `removeEventListener` avec `false` (pas les options `passive`) | Seule la valeur `capture` compte pour identifier le listener. Passer `false` explicitement. |
 | `touchstart` déclaré `{ passive: false }` | Obligatoire pour que `preventDefault()` dans `touchmove` soit respecté et bloque le scroll pendant le drag. |
+| `#syncToken` : type="text" pas "password" | Évite que le navigateur n'affiche son dropdown de gestionnaire de mots de passe au-dessus du bandeau `#searchOptions`. Le masquage visuel des caractères (points) est assuré par CSS (font-size:1.5px + letter-spacing:0.8em) quand `data-masked="true"`. Bouton toggle en JS bascule entre affichage masqué et visible. Cette approche est 100% transparente pour les gestionnaires de mots de passe (qui ne détectent que type="password"). |
 | `e.preventDefault()` dans `touchmove` seulement si `canDrag` | Avant que le drag soit actif, ne pas bloquer le scroll natif. |
 | Drop-center (sous-tâche) : vérifier `isDescendantOrSelf` | Interdire de dropper une tâche sur l'un de ses propres descendants. |
 | `curX/Y` mis à jour à chaque `touchmove` | Sert de fallback dans `touchend`. Sans ça, le drop peut être appliqué aux coordonnées (0,0). |

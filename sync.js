@@ -648,14 +648,47 @@ function initSyncUI(onTasksUpdated) {
   const closeBtn      = document.getElementById('syncModalClose');
   const enabledCb     = document.getElementById('syncEnabled');
   const fields        = document.getElementById('syncFields');
-  const tokenInput    = document.getElementById('syncToken');
-  const gistIdInput   = document.getElementById('syncGistId');
-  const syncNowBtn    = document.getElementById('syncNowBtn');
-  const syncPushBtn   = document.getElementById('syncPushBtn');
-  const syncPullBtn   = document.getElementById('syncPullBtn');
-  const log           = document.getElementById('syncLog');
+   const tokenInput    = document.getElementById('syncToken');
+   const gistIdInput   = document.getElementById('syncGistId');
+   const syncNowBtn    = document.getElementById('syncNowBtn');
+   const syncPushBtn   = document.getElementById('syncPushBtn');
+   const syncPullBtn   = document.getElementById('syncPullBtn');
+   const log           = document.getElementById('syncLog');
+   const tokenToggle   = document.getElementById('syncTokenToggle');
 
-  if (!modal) return;
+   if (!modal) return;
+
+   /* ── Masquage visuel du token GitHub (v1.1.1) ──────────────────────────────
+      type="text" (pas "password") évite que le navigateur ne déclenche son
+      dropdown de gestionnaire de mots de passe au-dessus du bandeau de recherche,
+      le rendant inutilisable.
+      
+      Approche CSS + JS simple :
+      • <input type="text"> standard avec data-masked="true" par défaut.
+      • CSS : quand data-masked="true", rend le texte minuscule + ajuste letter-spacing
+        pour créer des "points" visuels (font-size:1.5px + letter-spacing:0.8em).
+      • Bouton toggle afficher/masquer : bascule l'attribut data-masked.
+      
+      La vraie valeur reste dans tokenInput.value (zéro perte de données).
+      Cette approche est 100% transparente pour les gestionnaires de mots de passe.
+   */
+   if (tokenInput && tokenToggle) {
+     // Bouton toggle afficher/masquer
+     tokenToggle.addEventListener('click', (e) => {
+       e.preventDefault();
+       const isMasked = tokenInput.getAttribute('data-masked') === 'true';
+
+       if (isMasked) {
+         // Passer en visible : affiche le texte réel
+         tokenInput.setAttribute('data-masked', 'false');
+         tokenToggle.textContent = '👁‍🗨'; // oeil barré = "masquez-moi"
+       } else {
+         // Passer en masqué : affiche des points via CSS
+         tokenInput.setAttribute('data-masked', 'true');
+         tokenToggle.textContent = '👁'; // oeil ouvert = "montrez-moi"
+       }
+     });
+   }
 
   /* ── Charge la config enregistrée ── */
   function loadUI() {

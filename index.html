@@ -195,8 +195,18 @@
                 avec la portée <code>gist</code>.
               </p>
 
+              <!-- Token GitHub : affichage masqué (points) pour éviter que le navigateur
+                   n'interprète ce champ comme un mot de passe et ne déclenche son dropdown
+                   au-dessus du bandeau de recherche, le rendant inutilisable.
+                   type="text" permet d'éviter le dropdown du navigateur.
+                   --data-masked="true" et --mask-toggle="false" gèrent l'affichage masqué/visible.
+                   app.js injecte la logique de masquage visuel via CSS et contrôle utilisateur. -->
               <label class="field-label">Personal Access Token (GitHub)
-                <input type="password" id="syncToken" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off">
+                <div class="token-input-wrap">
+                  <input type="text" id="syncToken" placeholder="ghp_xxxxxxxxxxxx" 
+                         autocomplete="off" data-masked="true">
+                  <button id="syncTokenToggle" class="token-toggle" title="Afficher/masquer le token" type="button">👁</button>
+                </div>
               </label>
 
               <label class="field-label">Gist ID
