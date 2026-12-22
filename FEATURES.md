@@ -273,7 +273,7 @@ Ce fichier liste **toutes les fonctionnalités** de l'application. Il sert de ch
 | 12.3 | Badge numérique | Nombre d'éléments en corbeille affiché sur le bouton corbeille de la topbar | `app.js › updateTrashBadge` |
 | 12.4 | Modale corbeille | Liste des éléments avec nom, date, parent, nombre de sous-tâches | `app.js › renderTrashList` |
 | 12.4b | Tri décroissant | Éléments affichés du plus récemment supprimé (en haut) au plus ancien (en bas). Tri sur une copie (`slice().sort()`) sans modifier `trashItems` en mémoire. | `app.js › renderTrashList` |
-| 12.5 | Restauration | Bouton "↩ Restaurer" — réinsère la tâche dans son emplacement d'origine | `app.js › restoreTask` |
+| 12.5 | Restauration | Bouton "↩ Restaurer" — réinsère la tâche dans son emplacement d'origine, puis appelle `_refreshCurrentList()` pour mettre à jour immédiatement la liste visible (v1.1.3) | `app.js › restoreTask / _refreshCurrentList` |
 | 12.6 | Suppression définitive | Bouton ✕ dans la modale — `deleteForever()` + `markPurged()` | `app.js › deleteForever` |
 | 12.7 | Vider la corbeille | Bouton "Vider" avec confirmation → `emptyTrash()` | `app.js › emptyTrash` |
 | 12.8 | `parentId` conservé | Chaque entrée mémorise l'id du parent pour restaurer au bon endroit | `app.js › trashTask` |
@@ -344,7 +344,7 @@ Ce fichier liste **toutes les fonctionnalités** de l'application. Il sert de ch
 | # | Fonctionnalité | Détail | Fichier / Fonction |
 |---|---|---|---|
 | 14b.1 | Titre "Tâches" supprimé | Le `<h1>Tâches</h1>` de la vue liste a été retiré pour gagner de la place, en particulier sur smartphone. L'identité de l'app est assurée par "MtM" dans la topbar. | `index.html` |
-| 14b.2 | Numéro de version (`APP_VERSION`) | Constante `'v1.1.2'` définie en tête de `app.js`. Format `vMAJEUR.MINEUR.CORRECTIF`. **Gérée manuellement** par le développeur — ne pas auto-incrémenter. Injectée dans `#syncVersion` au démarrage. | `app.js › APP_VERSION` |
+| 14b.2 | Numéro de version (`APP_VERSION`) | Constante `'v1.1.3'` définie en tête de `app.js`. Format `vMAJEUR.MINEUR.CORRECTIF`. **Gérée manuellement** par le développeur — ne pas auto-incrémenter. Injectée dans `#syncVersion` au démarrage. | `app.js › APP_VERSION` |
 | 14b.3 | Champ token GitHub masqué (v1.1.2) | `type="text"` (pas "password") avec masquage visuel CSS pour éviter que le navigateur ne déclenche son dropdown de gestionnaire de mots de passe au-dessus du bandeau `#searchOptions`, le rendant inutilisable. Bouton toggle 👁 pour basculer entre affichage masqué (points) et visible (texte réel). | `index.html › #syncToken`, `style.css › #syncToken[data-masked]`, `sync.js › tokenToggle listener` |
 | 14b.3 | Version affichée dans la modale sync | Pied de modale `#syncVersion` (toujours visible, que la sync soit activée ou non). Style monospace discret. | `index.html / style.css / app.js` |
 
@@ -382,7 +382,7 @@ La seule coloration des tâches est basée sur leurs **données** (importance + 
 
 | # | Fonctionnalité | Détail | Fichier |
 |---|---|---|---|
-| 17.1 | Runner Node.js | `node tests.js` — **239 assertions**, zéro dépendance externe. | `tests.js` |
+| 17.1 | Runner Node.js | `node tests.js` — **243 assertions**, zéro dépendance externe. | `tests.js` |
 | 17.2 | Fonctions testées | `migrateTask`, `makeTask`, `taskUrgencyClass`, `findTaskById`, `isDescendantOrSelf`, `collectTaskIds`, `ensureTimestamps`, `mergeTasks`, `collectAllIds`, tri corbeille, `APP_VERSION`, `collectAllTasksFlat`, filtres urgence (seuls, combinés, intersection), guards drag/touch (`_touchGestureActive`, `pointerMoved`, `dragstart`, `_suppressNextClick`, `e.preventDefault` touchstart), logique `applyDrop`, **logique menu contextuel positions absolues par fraction** (Tout en haut / Top 10% / Premier quart / Première moitié, grisage, recalcul post-splice), importance menu, nouveaux éléments mobile, bandeau recherche blur, suppression coloration positionnelle, **CSS ctx-item--disabled**, **mode recherche v1.1.1** (`findParentIdOf`, suppression depuis résultats, réordonnement depuis résultats), **masquage token v1.1.2** (type="text" avec CSS pour éviter dropdown navigateur) | `tests.js` |
 | 17.3 | Stubs DOM/browser | `document`, `window`, `navigator`, `localStorage`, `setTimeout` mockés pour exécution hors navigateur. | `tests.js` |
 

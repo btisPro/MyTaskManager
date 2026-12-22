@@ -556,13 +556,13 @@ describe('renderTrashList — tri avec deletedAt identiques', () => {
   assert(ids.includes(11), 'id=11 toujours présent');
 });
 
-describe('APP_VERSION — valeur courante v1.1.2', () => {
+describe('APP_VERSION — valeur courante v1.1.3', () => {
   // La version est désormais gérée manuellement par le développeur.
-  // Ce test vérifie simplement que la valeur déclarée est bien "v1.1.2".
+  // Ce test vérifie simplement que la valeur déclarée est bien "v1.1.3".
   const src   = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
   const match = src.match(/const APP_VERSION\s*=\s*'([^']+)'/);
   if (match) {
-    assertEqual(match[1], 'v1.1.2', 'APP_VERSION vaut "v1.1.2" (gestion manuelle)');
+    assertEqual(match[1], 'v1.1.3', 'APP_VERSION vaut "v1.1.3" (gestion manuelle)');
   }
 });
 
@@ -1728,6 +1728,44 @@ describe('Token GitHub masqué — évite le dropdown du navigateur (v1.1.2)', (
   assert(
     /textContent\s*=\s*'👁/.test(src),
     'Toggle met à jour l\'icône entre 👁 et 👁‍🗨'
+  );
+});
+
+describe('Restauration corbeille — _refreshCurrentList appelé (v1.1.3)', () => {
+  /*
+   * Vérifie que le bouton "↩ Restaurer" appelle _refreshCurrentList()
+   * après restoreTask(), pour que la liste visible soit immédiatement
+   * mise à jour sans que l'utilisateur ait à naviguer manuellement.
+   *
+   * Bug préexistant depuis l'origine : seul renderTree() était appelé,
+   * pas renderList(). La tâche restaurée était bien dans rootTasks en mémoire
+   * et dans localStorage, mais absente de la vue liste jusqu'à navigation.
+   */
+  const src = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+
+  // Vérifie que _refreshCurrentList() est appelé dans le même bloc que restoreTask
+  // La regex cherche les deux dans un rayon de 500 caractères (commentaires compris)
+  assert(
+    /restoreTask\(entry\)[\s\S]{0,500}_refreshCurrentList\(\)/.test(src),
+    'restoreBtn click appelle _refreshCurrentList() après restoreTask()'
+  );
+
+  // Vérifie que renderTree() n'est PAS appelé séparément après restauration
+  // (c'est _refreshCurrentList qui l'appelle en interne)
+  assert(
+    !/restoreTask\(entry\)[\s\S]{0,300}renderTree\(\)(?![\s\S]*_refreshCurrentList)/.test(src) ||
+    /restoreTask\(entry\)[\s\S]{0,300}_refreshCurrentList\(\)/.test(src),
+    '_refreshCurrentList() est présent dans le callback de restauration'
+  );
+
+  // Vérifie que _refreshCurrentList prend en compte les deux cas (racine / sous-tâches)
+  assert(
+    /function _refreshCurrentList[\s\S]{0,200}renderList\(taskListEl,\s*rootTasks\)/.test(src),
+    '_refreshCurrentList() gère le cas racine (renderList taskListEl + rootTasks)'
+  );
+  assert(
+    /function _refreshCurrentList[\s\S]{0,300}renderList\(subTaskListEl/.test(src),
+    '_refreshCurrentList() gère le cas sous-tâches (renderList subTaskListEl)'
   );
 });
 

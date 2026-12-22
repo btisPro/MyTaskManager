@@ -7,7 +7,7 @@
      CORRECTIF : correction de bug ou ajustement mineur
    Affiché dans la modale de synchronisation (pied de page).
 ════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.1.2';
+const APP_VERSION = 'v1.1.3';
 
 /* ═══════════════════════════════════════════════════════════
    STORAGE — Persistance dans localStorage
@@ -2504,7 +2504,10 @@ function renderTrashList() {
       restoreTask(entry);
       updateTrashBadge();
       renderTrashList();
-      renderTree();
+      // Rafraîchit la liste visible (racine ou sous-tâches selon la navigationStack)
+      // ET l'arbre latéral. Sans ça, la tâche restaurée n'apparaît pas dans la liste
+      // tant que l'utilisateur ne navigue pas manuellement.
+      _refreshCurrentList();
     });
 
     const deleteBtn = document.createElement('button');
